@@ -9,6 +9,10 @@ const TRANSLATIONS = {
     title2: "Chega a casa.",
     tagline: "Atravessa a estrada, apanha boleia em troncos e tartarugas para cruzar o rio, e enche as cinco casas de nenúfares antes que o tempo se esgote. Cada nível é mais rápido que o anterior.",
     wideField: "Campo alargado",
+    players: "Jogadores",
+    raceGoal: "Ganha quem chegar primeiro a um nenúfar!",
+    raceWin: id => `P${id} venceu!`,
+    raceTie: "Empate!",
     diffEasy: "Fácil",
     diffEasyMeta: "5 vidas",
     diffNormal: "Normal",
@@ -53,6 +57,10 @@ const TRANSLATIONS = {
     title2: "Make it home.",
     tagline: "Cross the road, hitch a ride on logs and turtles across the river, and fill all five lily-pad homes before time runs out. Every level moves a little faster than the last.",
     wideField: "Wide playfield",
+    players: "Players",
+    raceGoal: "First frog to land on a lily pad wins!",
+    raceWin: id => `P${id} wins!`,
+    raceTie: "Tie!",
     diffEasy: "Easy",
     diffEasyMeta: "5 lives",
     diffNormal: "Normal",
@@ -292,10 +300,10 @@ let frog;
 let lanes = {};
 let particles = [];
 
-function makeFrog() {
+function makeFrog(col = START_COL) {
   return {
-    col: START_COL, row: START_ROW,
-    x: START_COL * CELL, y: START_ROW * CELL,
+    col, row: START_ROW,
+    x: col * CELL, y: START_ROW * CELL,
     dir: { x: 0, y: -1 },
     squash: 0,
   };
@@ -360,22 +368,19 @@ function turtleDiveState(row) {
 }
 
 /* ==================== Movement ==================== */
-function currentFrogCol() {
-  return Math.round(frog.x / CELL);
-}
-
-function requestHop(dx, dy) {
+function requestHop(dx, dy, player = racers[0] || state) {
   if (introOpen) return;
   if (!state.running || state.over) { tryStart(); return; }
   if (state.paused) return;
-  if (state.transitioning) return;
-  if (state.hop) { state.queuedMove = { dx, dy }; return; }
-  doHop(dx, dy);
+  if (state.transitioning || player.respawn) return;
+  if (player.hop) { player.queuedMove = { dx, dy }; return; }
+  doHop(dx, dy, player);
 }
 
-function doHop(dx, dy) {
-  const fromCol = currentFrogCol();
-  const fromRow = frog.row;
+function doHop(dx, dy, player) {
+  const body = player.body || frog;
+  const fromCol = Math.round(body.x / CELL);
+  const fromRow = body.row;
   const toCol = fromCol + dx;
   const toRow = fromRow + dy;
   if (toCol < 0 || toCol >= COLS || toRow < 0 || toRow >= ROWS) { playBump(); return; }
@@ -383,26 +388,30 @@ function doHop(dx, dy) {
     const slotIdx = HOME_SLOTS.indexOf(toCol);
     if (slotIdx !== -1 && state.slots[slotIdx]) { playBump(); return; }
   }
-  state.hop = { fromCol, fromRow, toCol, toRow, t: 0, dur: HOP_DURATION };
-  if (dx || dy) frog.dir = { x: dx, y: dy };
+  player.hop = { fromCol, fromRow, toCol, toRow, t: 0, dur: HOP_DURATION };
+  if (dx || dy) body.dir = { x: dx, y: dy };
   playHop();
 }
 
-function finishHop() {
-  const h = state.hop;
-  frog.col = h.toCol;
-  frog.row = h.toRow;
-  frog.x = h.toCol * CELL;
-  frog.y = h.toRow * CELL;
-  state.hop = null;
-  resolveLanding(h.toCol, h.toRow);
-  if (!state.hop && !state.transitioning && state.queuedMove) {
-    const m = state.queuedMove;
-    state.queuedMove = null;
-    doHop(m.dx, m.dy);
+function finishHop(player = state) {
+  const body = player.body || frog;
+  const {toCol, toRow} = player.hop;
+  body.col = toCol;
+  body.row = toRow;
+  body.x = toCol * CELL;
+  body.y = toRow * CELL;
+  player.hop = null;
+  const move = player.queuedMove;
+  player.queuedMove = null;
+  if (player === state) resolveLanding(toCol, toRow);
+  else if (toRow === GOAL_ROW) {
+    if (!HOME_SLOTS.includes(toCol)) crashRacer(player, 'drown');
+    return;
   } else {
-    state.queuedMove = null;
+    handleGroundedRow(body, player.onDeath);
+    if (player.respawn) return;
   }
+  if (move && !state.transitioning) doHop(move.dx, move.dy, player);
 }
 
 function resolveLanding(col, row) {
@@ -601,7 +610,7 @@ function overlaps(ax, aw, bx, bw) {
   return ax < bx + bw && ax + aw > bx;
 }
 
-function handleGroundedRow() {
+function handleGroundedRow(frog, onDeath) {
   const row = frog.row;
   if (RIVER_ROWS.includes(row)) {
     const lane = lanes[row];
@@ -614,12 +623,12 @@ function handleGroundedRow() {
       if (overlaps(fx, fw, o.x, o.width)) { riding = o; break; }
     }
     if (!riding || (lane.def.dive && dive.submerged)) {
-      die("drown");
+      onDeath("drown");
       return;
     }
     frog.x += lane.vx * lastDt;
     if (frog.x < -CELL * 0.5 || frog.x > CW - CELL * 0.5) {
-      die("drown");
+      onDeath("drown");
     }
   } else if (ROAD_ROWS.includes(row)) {
     const lane = lanes[row];
@@ -629,11 +638,84 @@ function handleGroundedRow() {
     for (const o of lane.obstacles) {
       const carMargin = 3;
       if (overlaps(fx, fw, o.x + carMargin, o.width - carMargin * 2)) {
-        die("squash");
+        onDeath("squash");
         return;
       }
     }
   }
+}
+
+/* ==================== Local race ==================== */
+const raceControls = [
+  { color: '#72ef72', label: '↑ ← ↓ →', keys: ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'] },
+  { color: '#63dcff', label: 'Num 8 4 2 6', keys: ['Numpad8','Numpad4','Numpad2','Numpad6'] },
+  { color: '#ffd458', label: 'W A S D', keys: ['KeyW','KeyA','KeyS','KeyD'] },
+  { color: '#ff8ad9', label: 'I J K L', keys: ['KeyI','KeyJ','KeyK','KeyL'] }
+];
+const raceDirections = [[0,-1], [-1,0], [0,1], [1,0]];
+let racers = [];
+const playerButtons = document.querySelectorAll('[data-players]');
+playerButtons.forEach(button => button.addEventListener('click', () => {
+  if (state.running) return;
+  const count = Number(button.dataset.players);
+  playerButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  document.body.classList.toggle('racing', count > 1);
+  racers = count === 1 ? [] : raceControls.slice(0, count).map((control, i) => ({
+    ...control, id: i + 1
+  }));
+  el('race-keys').replaceChildren(...racers.map(r => {
+    const label = document.createElement('span');
+    label.textContent = `P${r.id} · ${r.label}`;
+    label.style.color = r.color;
+    return label;
+  }));
+  newGame();
+}));
+
+function placeRacers() {
+  // Give each player a straight route to a different home.
+  racers.forEach((r, i) => {
+    const slot = Math.round(i * (HOME_SLOTS.length - 1) / (racers.length - 1));
+    r.spawn = HOME_SLOTS[slot];
+    r.onDeath = reason => crashRacer(r, reason);
+    r.body = makeFrog(r.spawn);
+    r.hop = r.queuedMove = null;
+    r.respawn = 0;
+  });
+}
+
+function crashRacer(r, reason) {
+  r.respawn = DEATH_ANIM_MS;
+  r.queuedMove = null;
+  spawnExplosion(r.body.x + CELL / 2, r.body.y + CELL / 2, r.color);
+  if (reason === 'squash') playSquash();
+  else playSplash();
+}
+
+function updateRace(dt) {
+  for (const r of racers) {
+    if (r.respawn) {
+      r.respawn = Math.max(0, r.respawn - dt);
+      if (!r.respawn) r.body = makeFrog(r.spawn);
+    } else if (r.hop) {
+      r.hop.t += dt;
+      if (r.hop.t >= r.hop.dur) finishHop(r);
+    } else {
+      handleGroundedRow(r.body, r.onDeath);
+    }
+  }
+  // Resolve after all players move so a simultaneous finish isn't decided by index.
+  const winners = racers.filter(r => !r.respawn && r.body.row === GOAL_ROW);
+  if (!winners.length) return;
+  state.running = false;
+  state.over = true;
+  modalIcon.textContent = '🏆';
+  modalTitle.textContent = winners.length === 1 ? t('raceWin', winners[0].id) : t('raceTie');
+  modalText.textContent = winners.length === 1 ? t('raceGoal') : winners.map(r => `P${r.id}`).join(' + ');
+  modalStats.replaceChildren();
+  playHomeChime();
+  openModal();
+  spawnConfetti();
 }
 
 /* ==================== Game setup ==================== */
@@ -655,6 +737,7 @@ function fitBoard(width, height) {
   HOME_SLOTS = BASE_HOMES.map(col => Math.round(col * (COLS - 1) / (BASE_COLS - 1)));
   buildLanes();
   frog = makeFrog();
+  placeRacers();
   updateBestDisplay();
 }
 
@@ -681,6 +764,7 @@ function newGame(difficulty = state.difficulty) {
 
   buildLanes();
   frog = makeFrog();
+  placeRacers();
 
   updateScoreUI();
   updateLevelUI();
@@ -792,7 +876,16 @@ document.addEventListener("keydown", (e) => {
     if (e.key === " " || e.key === "Enter") closeIntro();
     return;
   }
-  const dir = DIR_KEYS[e.key];
+  if (racers.length) {
+    for (const racer of racers) {
+      const direction = racer.keys.indexOf(e.code);
+      if (direction < 0) continue;
+      e.preventDefault();
+      if (!e.repeat) requestHop(...raceDirections[direction], racer);
+      return;
+    }
+  }
+  const dir = !racers.length && DIR_KEYS[e.key];
   if (dir && !e.repeat) requestHop(dir.x, dir.y);
   else if (e.key === " ") tryStart();
   if (!e.repeat && (e.key === "p" || e.key === "P" || e.key === "Escape")) togglePause();
@@ -839,6 +932,7 @@ function update(dt) {
   if (!state.running) return;
 
   updateObstacles(dt);
+  if (racers.length) return updateRace(dt);
 
   if (!state.transitioning) {
     state.timeLeft -= dt;
@@ -861,7 +955,7 @@ function update(dt) {
     state.hop.t += dt;
     if (state.hop.t >= state.hop.dur) finishHop();
   } else if (!state.transitioning) {
-    if (state.invulnerableTimer <= 0) handleGroundedRow();
+    if (state.invulnerableTimer <= 0) handleGroundedRow(frog, die);
   }
 }
 
@@ -1090,11 +1184,10 @@ function drawLanes() {
   });
 }
 
-function frogHopOffset() {
-  if (!state.hop) return { x: 0, y: 0, arc: 0, scaleX: 1, scaleY: 1 };
-  const p = Math.min(1, state.hop.t / state.hop.dur);
-  const fromX = state.hop.fromCol * CELL, fromY = state.hop.fromRow * CELL;
-  const toX = state.hop.toCol * CELL, toY = state.hop.toRow * CELL;
+function frogHopOffset(hop) {
+  const p = Math.min(1, hop.t / hop.dur);
+  const fromX = hop.fromCol * CELL, fromY = hop.fromRow * CELL;
+  const toX = hop.toCol * CELL, toY = hop.toRow * CELL;
   const x = fromX + (toX - fromX) * p;
   const y = fromY + (toY - fromY) * p;
   const arc = Math.sin(p * Math.PI) * 14;
@@ -1102,12 +1195,12 @@ function frogHopOffset() {
   return { x, y, arc, scaleX: 1 + squash * 0.12, scaleY: 1 - squash * 0.12 };
 }
 
-function drawFrog() {
-  const blinking = state.invulnerableTimer > 0 && Math.floor(performance.now() / 100) % 2 === 0;
-  if (blinking) return;
+function drawFrog(frog, player) {
+  const blinking = player.invulnerableTimer > 0 && Math.floor(performance.now() / 100) % 2 === 0;
+  if (blinking || player.respawn) return;
   let x = frog.x, y = frog.y, arc = 0, scaleX = 1, scaleY = 1;
-  if (state.hop) {
-    const off = frogHopOffset();
+  if (player.hop) {
+    const off = frogHopOffset(player.hop);
     x = off.x; y = off.y; arc = off.arc; scaleX = off.scaleX; scaleY = off.scaleY;
   }
   const cx = x + CELL / 2, cy = y + CELL / 2 - arc;
@@ -1124,14 +1217,14 @@ function drawFrog() {
   ctx.ellipse(0, r * 0.9, r * 0.9, r * 0.3, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#3fae4a";
+  ctx.fillStyle = player.color || "#3fae4a";
   ctx.beginPath();
   ctx.ellipse(-r * 0.9, r * 0.55, r * 0.32, r * 0.2, -0.3, 0, Math.PI * 2);
   ctx.ellipse(r * 0.9, r * 0.55, r * 0.32, r * 0.2, 0.3, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#4dcf58";
-  ctx.shadowColor = "rgba(91,226,60,0.7)";
+  ctx.fillStyle = player.color || "#4dcf58";
+  ctx.shadowColor = player.color || "rgba(91,226,60,0.7)";
   ctx.shadowBlur = 10;
   ctx.beginPath();
   ctx.ellipse(0, 0, r, r * 0.86, 0, 0, Math.PI * 2);
@@ -1157,6 +1250,17 @@ function drawFrog() {
   ctx.stroke();
 
   ctx.restore();
+  if (player.id) {
+    ctx.save();
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#061820';
+    ctx.fillStyle = player.color;
+    ctx.strokeText(player.id, cx, cy - 12);
+    ctx.fillText(player.id, cx, cy - 12);
+    ctx.restore();
+  }
 }
 
 let view, displayRatio;
@@ -1185,7 +1289,8 @@ function draw() {
   ctx.clip();
   drawHomeSlots();
   drawLanes();
-  drawFrog();
+  if (racers.length) racers.forEach(r => drawFrog(r.body, r));
+  else drawFrog(frog, state);
   particles.forEach((p) => {
     const alpha = Math.max(0, 1 - p.life / p.maxLife);
     ctx.globalAlpha = alpha;
@@ -1211,8 +1316,9 @@ function loop(ts) {
 
 /* ==================== Modal ==================== */
 el("modal-replay").addEventListener("click", () => newGame());
-el("modal-close").addEventListener("click", closeModal);
-modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
+function dismissResult() { if (racers.length) newGame(); else closeModal(); }
+el("modal-close").addEventListener("click", dismissResult);
+modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) dismissResult(); });
 function openModal() { modalOverlay.classList.add("is-open"); }
 function closeModal() { modalOverlay.classList.remove("is-open"); }
 

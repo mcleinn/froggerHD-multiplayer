@@ -753,7 +753,16 @@ html, body {
 }
 
 .field-option { display: flex; align-items: center; gap: 8px; cursor: pointer; accent-color: var(--accent); }
-.site-footer, .stage > .hint-note, .playing .hero, .playing .difficulty-picker, .playing .field-option { display: none; }
+.game-options, .player-picker, #race-keys { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.game-options { column-gap: 20px; font-size: .9rem; }
+.player-picker button { border: 1px solid var(--muted); border-radius: 8px; background: transparent; color: inherit; font: bold 1rem var(--font-mono); width: 34px; height: 32px; cursor: pointer; }
+.player-picker [aria-pressed=true] { color: #12210f; background: var(--accent-bright); }
+.race-hud { display: none; text-align: center; font-size: .9rem; padding: 8px 0; }
+.racing .race-hud { display: block; }
+#race-keys { margin-top: 5px; column-gap: 16px; font: bold .85rem var(--font-mono); }
+@media (min-width: 850px) { .playing .race-hud { max-width: calc(100% - 420px); } }
+.racing .stat-row, .racing .timer-row, .racing .controls-row .hint-note,
+.site-footer, .stage > .hint-note, .playing .hero, .playing .difficulty-picker, .playing .game-options { display: none; }
 .hero { margin: 0; }
 .title { font-size: clamp(1.3rem, 4vh, 2.2rem); margin: 0; }
 .title-line { display: inline-block; }

@@ -63,10 +63,23 @@
       </button>
     </section>
 
-    <label class="field-option"><input type="checkbox" id="wide-field" checked> <span data-i18n="wideField">Campo alargado</span></label>
+    <div class="game-options">
+      <div class="player-picker" role="group" aria-labelledby="players-label">
+        <span id="players-label" data-i18n="players">Jogadores</span>
+        <button type="button" data-players="1" aria-pressed="true">1</button>
+        <button type="button" data-players="2" aria-pressed="false">2</button>
+        <button type="button" data-players="3" aria-pressed="false">3</button>
+        <button type="button" data-players="4" aria-pressed="false">4</button>
+      </div>
+      <label class="field-option"><input type="checkbox" id="wide-field" checked> <span data-i18n="wideField">Campo alargado</span></label>
+    </div>
     <section class="game-card" id="game-card">
       <div class="game-card-glow"></div>
 
+      <div class="race-hud">
+        <strong data-i18n="raceGoal"></strong>
+        <div id="race-keys"></div>
+      </div>
       <div class="stat-row">
         <div class="stat">
           <span class="stat-label" data-i18n="scoreLabel">Pontos</span>
