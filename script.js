@@ -9,6 +9,8 @@ const TRANSLATIONS = {
     title2: "Chega a casa.",
     tagline: "Atravessa a estrada, apanha boleia em troncos e tartarugas para cruzar o rio, e enche as cinco casas de nenúfares antes que o tempo se esgote. Cada nível é mais rápido que o anterior.",
     wideField: "Campo alargado",
+    music: "Música",
+    noMusic: "Música indisponível",
     players: "Jogadores",
     raceGoal: "Ganha quem chegar primeiro a um nenúfar!",
     raceWin: id => `P${id} venceu!`,
@@ -61,6 +63,8 @@ const TRANSLATIONS = {
     title2: "Make it home.",
     tagline: "Cross the road, hitch a ride on logs and turtles across the river, and fill all five lily-pad homes before time runs out. Every level moves a little faster than the last.",
     wideField: "Wide playfield",
+    music: "Music",
+    noMusic: "Music unavailable",
     players: "Players",
     raceGoal: "First frog to land on a lily pad wins!",
     raceWin: id => `P${id} wins!`,
@@ -240,6 +244,38 @@ el("lang-toggle").addEventListener("click", () => {
 });
 
 /* ==================== Sound ==================== */
+const music = new Audio();
+const musicEnabled = el('music-enabled');
+music.loop = true;
+music.volume = 0.45;
+music.onloadedmetadata = () => {
+  musicEnabled.disabled = false;
+  musicEnabled.checked = localStorage.getItem('froggerhd:music') !== 'off';
+};
+music.onerror = () => {
+  musicEnabled.disabled = true;
+  musicEnabled.checked = false;
+  el('music-label').dataset.i18n = 'noMusic';
+  el('music-label').textContent = t('noMusic');
+};
+music.src = 'original/audio/music.mp3';
+
+function syncMusic() {
+  if (!state.running || state.paused || !state.soundOn || music.error || localStorage.getItem('froggerhd:music') === 'off') {
+    music.pause();
+    if (!state.running && music.readyState) music.currentTime = 0;
+  } else {
+    music.play().catch(error => {
+      if (error.name !== 'AbortError' && !music.error) console.warn('Music playback blocked:', error);
+    });
+  }
+}
+
+musicEnabled.addEventListener('change', () => {
+  localStorage.setItem('froggerhd:music', musicEnabled.checked ? 'on' : 'off');
+  syncMusic();
+});
+
 let audioCtx = null;
 function ensureAudio() {
   audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -276,6 +312,7 @@ function playSequence(notes) {
 el("sound-toggle").addEventListener("click", () => {
   state.soundOn = !state.soundOn;
   localStorage.setItem(STORAGE_SOUND, state.soundOn ? "on" : "off");
+  syncMusic();
   el("sound-icon").textContent = state.soundOn ? "🔊" : "🔇";
   if (state.soundOn) playTone(440, 0.08);
 });
@@ -533,6 +570,7 @@ function endGame() {
   document.body.classList.remove("playing");
   state.over = true;
   state.running = false;
+  syncMusic();
   const best = parseInt(localStorage.getItem(bestKey(state.difficulty)) || "0", 10);
   let isNewBest = false;
   if (state.score > best) {
@@ -725,6 +763,7 @@ function updateRace(dt) {
   if (!winners.length) return;
   state.running = false;
   state.over = true;
+  syncMusic();
   modalIcon.textContent = '🏆';
   modalTitle.textContent = winners.length === 1 ? t('raceWin', winners[0].id) : t('raceTie');
   modalText.textContent = winners.length === 1 ? t('raceGoal') : winners.map(r => `P${r.id}`).join(' + ');
@@ -828,6 +867,7 @@ function tryStart() {
     document.body.classList.add("playing");
     resizeGame();
     state.running = true;
+    syncMusic();
     hideStartOverlay();
     ensureAudio();
   } else if (state.paused) {
@@ -837,10 +877,12 @@ function tryStart() {
 function pauseGame() {
   if (!state.running || state.over) return;
   state.paused = true;
+  syncMusic();
   pauseOverlay.classList.remove("is-hidden");
 }
 function resumeGame() {
   state.paused = false;
+  syncMusic();
   pauseOverlay.classList.add("is-hidden");
 }
 function togglePause() {
