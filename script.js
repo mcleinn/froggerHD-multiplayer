@@ -13,6 +13,10 @@ const TRANSLATIONS = {
     raceGoal: "Ganha quem chegar primeiro a um nenúfar!",
     raceWin: id => `P${id} venceu!`,
     raceTie: "Empate!",
+    diffTadpole: "Girino",
+    diffTadpoleMeta: "Rio parado",
+    diffFroglet: "Rãzinha",
+    diffFrogletMeta: "Rio lento",
     diffEasy: "Fácil",
     diffEasyMeta: "5 vidas",
     diffNormal: "Normal",
@@ -61,6 +65,10 @@ const TRANSLATIONS = {
     raceGoal: "First frog to land on a lily pad wins!",
     raceWin: id => `P${id} wins!`,
     raceTie: "Tie!",
+    diffTadpole: "Tadpole",
+    diffTadpoleMeta: "Still river",
+    diffFroglet: "Froglet",
+    diffFrogletMeta: "Slow river",
     diffEasy: "Easy",
     diffEasyMeta: "5 lives",
     diffNormal: "Normal",
@@ -99,6 +107,8 @@ const TRANSLATIONS = {
 };
 
 const DIFFICULTIES = {
+  tadpole: { lives: 8, timeLimit: 90000, speedMul: 0.35, extraLifeScore: 4000, traffic: 0.35, riverSpeed: 0, gap: 0.4 },
+  froglet: { lives: 6, timeLimit: 55000, speedMul: 0.55, extraLifeScore: 4000, traffic: 0.6, riverSpeed: 0.3, gap: 0.95 },
   easy: { lives: 5, timeLimit: 28000, speedMul: 0.8, extraLifeScore: 4000 },
   normal: { lives: 4, timeLimit: 22000, speedMul: 1.0, extraLifeScore: 6000 },
   hard: { lives: 3, timeLimit: 16000, speedMul: 1.25, extraLifeScore: 8000 },
@@ -319,15 +329,21 @@ function buildLanes() {
   Object.keys(LANE_DEFS).forEach((rowKey) => {
     const row = Number(rowKey);
     const def = LANE_DEFS[row];
-    const speed = def.baseSpeed * mul;
-    const count = Math.round(def.count * COLS / BASE_COLS);
+    const river = RIVER_ROWS.includes(row);
+    const assisted = river && cfg.riverSpeed !== undefined;
+    const speed = def.baseSpeed * (assisted ? cfg.riverSpeed : mul);
+    const density = river ? 1 : (cfg.traffic ?? 1);
+    const count = Math.max(1, Math.round(def.count * COLS / BASE_COLS * density));
     const spacing = CW / count;
+    const width = assisted ? spacing - cfg.gap * CELL : def.width;
+    // Keep one spare platform beyond the edge so wrapping never opens a large gap.
+    const spare = assisted && speed > 0 ? 1 : 0;
     const obstacles = [];
-    for (let i = 0; i < count; i++) {
-      const startX = i * spacing + (Math.random() * spacing * 0.3);
+    for (let i = -spare; i < count; i++) {
+      const startX = i * spacing + (assisted ? (spacing - width) / 2 : Math.random() * spacing * 0.3);
       obstacles.push({
         x: startX,
-        width: def.width,
+        width,
         color: randomColorFor(def.kind),
       });
     }
@@ -335,7 +351,7 @@ function buildLanes() {
       def,
       speed,
       vx: def.dir * speed,
-      period: CW,
+      period: CW + spare * spacing,
       obstacles,
     };
   });
@@ -359,7 +375,7 @@ function updateObstacles(dt) {
 
 function turtleDiveState(row) {
   const def = LANE_DEFS[row];
-  if (!def.dive) return { submerged: false, warn: false };
+  if (!def.dive || cfg.riverSpeed !== undefined) return { submerged: false, warn: false };
   const now = performance.now();
   const phase = (now + def.diveOffset) % DIVE_TOTAL;
   if (phase < DIVE_CYCLE.up) return { submerged: false, warn: false };
