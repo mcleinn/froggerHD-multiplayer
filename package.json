@@ -1,0 +1,6 @@
+{
+  "name": "viewport-check",
+  "private": true,
+  "scripts": {"test": "node tests/display.cjs"},
+  "devDependencies": {"playwright-core": "1.56.1"}
+}

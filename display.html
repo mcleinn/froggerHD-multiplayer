@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viewport calibration</title>
+<style>
+body {margin:0;background:#071925;color:#dafff6;font:16px monospace}
+canvas {display:block;width:100vw;height:100vh}
+footer {position:fixed;bottom:5%;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+button {background:#08252f;color:inherit;font:inherit;border:1px solid #60e4cc;padding:.6em 1em;cursor:pointer}
+button:hover,button:focus-visible {background:#125361}
+</style>
+<canvas aria-label="4:3 calibration grid"></canvas>
+<footer><button>Fullscreen</button></footer>
+<script src="display.js"></script>
+<script>
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+const button = document.querySelector('button');
+let ratio;
+function draw() {
+  ratio = devicePixelRatio;
+  const {w,h,x,y,scale} = viewport(innerWidth,innerHeight,ratio);
+  canvas.width=w; canvas.height=h;
+  ctx.setTransform(scale,0,0,scale,x,y);
+  ctx.fillStyle='#0b303d'; ctx.fillRect(0,0,800,600);
+  ctx.strokeStyle='#205061'; ctx.lineWidth=1/scale;
+  ctx.beginPath();
+  const dx=x/scale, dy=y/scale;
+  for(let i=-Math.floor(dx/50)*50;i<=800+dx;i+=50){ctx.moveTo(i,-dy);ctx.lineTo(i,600+dy)}
+  for(let i=-Math.floor(dy/50)*50;i<=600+dy;i+=50){ctx.moveTo(-dx,i);ctx.lineTo(800+dx,i)}
+  ctx.stroke();
+  ctx.lineWidth=2; ctx.strokeStyle='#60e4cc'; ctx.strokeRect(2,2,796,596);
+  ctx.beginPath();ctx.arc(400,300,174,0,2*Math.PI);ctx.stroke();
+  ctx.fillStyle='#0b303d';ctx.fillRect(245,245,310,110);
+  ctx.textAlign='center';ctx.fillStyle='#dafff6';ctx.font='bold 32px monospace';
+  ctx.fillText(`${w} x ${h}`,400,300);
+  ctx.font='16px monospace';ctx.fillStyle='#60e4cc';
+  ctx.fillText(`4:3 GUIDE  /  ${ratio.toFixed(2)} DPR`,400,332);
+}
+async function toggle(){
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {button.textContent='Fullscreen unavailable'}
+}
+button.onclick=toggle;
+document.onfullscreenchange=()=>{button.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'};
+onkeydown=e=>{
+  if(e.key==='F11'||(e.altKey&&e.key==='Enter')){e.preventDefault();if(!e.repeat)toggle()}
+};
+onresize=draw;
+draw();
+function watchRatio(){if(devicePixelRatio!==ratio)draw();requestAnimationFrame(watchRatio)}
+watchRatio();
+</script>
+</html>
