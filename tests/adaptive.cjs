@@ -22,20 +22,23 @@ async function run() {
   const browser = await chromium.launch({ channel: 'msedge' });
   try {
     const errors = [];
-    async function start(deviceScaleFactor) {
+    async function start(deviceScaleFactor, width = 1280, wide = true) {
       const page = await browser.newPage({
-        viewport: { width: 1280, height: 720 }, deviceScaleFactor, offline: true,
+        viewport: { width, height: 720 }, deviceScaleFactor, offline: true,
       });
       page.setDefaultTimeout(10000);
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
       await page.keyboard.press('Enter');
+      if (!wide) await page.locator('#wide-field').uncheck();
       await page.keyboard.press('Space');
       await page.waitForFunction(() => state.running && !state.paused);
       return page;
     }
 
     const page = await start(1);
+    const cols = await page.evaluate(() => COLS);
+    assert.ok(cols > 13);
     const position = () => page.evaluate(() => [frog.x, frog.row]);
     const [before] = await position();
     await page.keyboard.press('ArrowRight');
@@ -55,6 +58,7 @@ async function run() {
       await page.setViewportSize({ width, height });
       await page.waitForFunction(t => state.running && !state.paused && !state.over && state.timeLeft < t, time);
       await checkCanvas(page);
+      assert.equal(await page.evaluate(() => COLS), cols);
       assert.deepEqual(await position(), landed, `Frog moved at ${size}`);
 
       if (width / height >= 2) {
@@ -78,6 +82,17 @@ async function run() {
 
     const hidpi = await start(2);
     await checkCanvas(hidpi);
+    await hidpi.close();
+    const wide = await start(1, 2560);
+    assert.ok(await wide.evaluate(() => CW * view.scale >= canvas.width * .95 && COLS > 40));
+    for (let i = 1; i <= 7; i++) {
+      await wide.keyboard.press('ArrowRight');
+      await wide.waitForFunction(n => frog.col === START_COL + n, i);
+    }
+    await wide.screenshot({path: path.join(__dirname, 'screenshots/adaptive/wide-start.png')});
+    await wide.close();
+    const square = await start(1, 1280, false);
+    assert.equal(await square.evaluate(() => COLS), 13);
     assert.deepEqual(errors, []);
     console.log(`Adaptive gameplay passed at ${sizes.length} sizes and DPR 2`);
   } finally {

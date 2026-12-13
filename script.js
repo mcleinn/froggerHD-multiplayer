@@ -8,6 +8,7 @@ const TRANSLATIONS = {
     title1: "Salta. Foge.",
     title2: "Chega a casa.",
     tagline: "Atravessa a estrada, apanha boleia em troncos e tartarugas para cruzar o rio, e enche as cinco casas de nenúfares antes que o tempo se esgote. Cada nível é mais rápido que o anterior.",
+    wideField: "Campo alargado",
     diffEasy: "Fácil",
     diffEasyMeta: "5 vidas",
     diffNormal: "Normal",
@@ -51,6 +52,7 @@ const TRANSLATIONS = {
     title1: "Hop. Dodge.",
     title2: "Make it home.",
     tagline: "Cross the road, hitch a ride on logs and turtles across the river, and fill all five lily-pad homes before time runs out. Every level moves a little faster than the last.",
+    wideField: "Wide playfield",
     diffEasy: "Easy",
     diffEasyMeta: "5 lives",
     diffNormal: "Normal",
@@ -96,7 +98,7 @@ const DIFFICULTIES = {
 
 const STORAGE_LANG = "froggerhd:lang";
 const STORAGE_SOUND = "froggerhd:sound";
-const bestKey = (diff) => `froggerhd:best:${diff}`;
+const bestKey = (diff) => `froggerhd:best:${diff}` + (COLS === BASE_COLS ? '' : `:wide:${COLS}`);
 
 /* ==================== Board layout ====================
    Row 0  = home / goal (5 lily-pad slots over water)
@@ -104,10 +106,11 @@ const bestKey = (diff) => `froggerhd:best:${diff}`;
    Row 6  = median (safe)
    Row 7-11 = road lanes (cars, trucks, bikes)
    Row 12 = start (safe) */
-const COLS = 13;
+const BASE_COLS = 13;
+let COLS = BASE_COLS;
 const ROWS = 13;
 const CELL = 40;
-const CW = COLS * CELL;
+let CW = COLS * CELL;
 const CH = ROWS * CELL;
 
 const GOAL_ROW = 0;
@@ -115,8 +118,9 @@ const RIVER_ROWS = [1, 2, 3, 4, 5];
 const MEDIAN_ROW = 6;
 const ROAD_ROWS = [7, 8, 9, 10, 11];
 const START_ROW = 12;
-const HOME_SLOTS = [1, 3, 6, 9, 11];
-const START_COL = 6;
+const BASE_HOMES = [1, 3, 6, 9, 11];
+let HOME_SLOTS = BASE_HOMES;
+let START_COL = 6;
 
 const HOP_DURATION = 120;
 const DEATH_ANIM_MS = 750;
@@ -308,9 +312,10 @@ function buildLanes() {
     const row = Number(rowKey);
     const def = LANE_DEFS[row];
     const speed = def.baseSpeed * mul;
-    const spacing = CW / def.count;
+    const count = Math.round(def.count * COLS / BASE_COLS);
+    const spacing = CW / count;
     const obstacles = [];
-    for (let i = 0; i < def.count; i++) {
+    for (let i = 0; i < count; i++) {
       const startX = i * spacing + (Math.random() * spacing * 0.3);
       obstacles.push({
         x: startX,
@@ -322,7 +327,7 @@ function buildLanes() {
       def,
       speed,
       vx: def.dir * speed,
-      period: spacing * def.count,
+      period: CW,
       obstacles,
     };
   });
@@ -632,6 +637,27 @@ function handleGroundedRow() {
 }
 
 /* ==================== Game setup ==================== */
+const wideField = el('wide-field');
+wideField.checked = localStorage.getItem('froggerhd:wide') !== 'off';
+wideField.addEventListener('change', () => {
+  localStorage.setItem('froggerhd:wide', wideField.checked ? 'on' : 'off');
+  resizeGame();
+});
+
+function fitBoard(width, height) {
+  // Odd widths keep the spawn and middle home centered. Freeze the grid during play.
+  const target = wideField.checked && height > 0 ? ROWS * width / height : BASE_COLS;
+  const cols = Math.max(BASE_COLS, 2 * Math.floor(target / 2) + 1);
+  if (cols === COLS) return;
+  COLS = cols;
+  CW = COLS * CELL;
+  START_COL = (COLS - 1) / 2;
+  HOME_SLOTS = BASE_HOMES.map(col => Math.round(col * (COLS - 1) / (BASE_COLS - 1)));
+  buildLanes();
+  frog = makeFrog();
+  updateBestDisplay();
+}
+
 function newGame(difficulty = state.difficulty) {
   document.body.classList.remove("playing");
   cfg = DIFFICULTIES[difficulty];
@@ -700,6 +726,7 @@ function tryStart() {
   if (state.over) return;
   if (!state.running) {
     document.body.classList.add("playing");
+    resizeGame();
     state.running = true;
     hideStartOverlay();
     ensureAudio();
@@ -1135,6 +1162,7 @@ function drawFrog() {
 let view, displayRatio;
 function resizeGame() {
   const {width, height} = canvas.getBoundingClientRect();
+  if (!state.running && !state.over) fitBoard(width, height);
   displayRatio = window.devicePixelRatio || 1;
   view = viewport(width, height, displayRatio, CW, CH);
   if (canvas.width !== view.w) canvas.width = view.w;

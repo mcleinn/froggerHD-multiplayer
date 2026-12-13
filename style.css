@@ -752,7 +752,8 @@ html, body {
   .dpad { opacity: 0.85; }
 }
 
-.site-footer, .stage > .hint-note, .playing .hero, .playing .difficulty-picker { display: none; }
+.field-option { display: flex; align-items: center; gap: 8px; cursor: pointer; accent-color: var(--accent); }
+.site-footer, .stage > .hint-note, .playing .hero, .playing .difficulty-picker, .playing .field-option { display: none; }
 .hero { margin: 0; }
 .title { font-size: clamp(1.3rem, 4vh, 2.2rem); margin: 0; }
 .title-line { display: inline-block; }
