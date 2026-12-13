@@ -20,13 +20,24 @@ async function run() {
       return;
     }
     await page.waitForFunction(() => music.loop && music.currentTime > 0.25);
+    await page.evaluate(() => {
+      window.meter = audioCtx.createAnalyser();
+      meter.fftSize = 8192;
+      effectsGain.connect(meter);
+    });
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => {
+      const samples = new Float32Array(meter.fftSize);
+      meter.getFloatTimeDomainData(samples);
+      return samples.some(sample => Math.abs(sample) > 0.05) && !music.paused;
+    });
     await page.keyboard.press('p');
     assert.ok(await page.evaluate(() => music.paused));
     const time = await page.evaluate(() => music.currentTime);
     await page.keyboard.press('p');
     await page.waitForFunction(t => music.currentTime > t + 0.1, time);
     await page.locator('#sound-toggle').click();
-    assert.ok(await page.evaluate(() => music.paused));
+    assert.ok(await page.evaluate(() => music.paused && effectsGain.gain.value === 0));
     await page.locator('#sound-toggle').click();
     await page.waitForFunction(() => !music.paused);
     await page.evaluate(() => endGame());

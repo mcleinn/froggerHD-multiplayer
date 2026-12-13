@@ -247,7 +247,7 @@ el("lang-toggle").addEventListener("click", () => {
 const music = new Audio();
 const musicEnabled = el('music-enabled');
 music.loop = true;
-music.volume = 0.45;
+music.volume = 0.20;
 music.onloadedmetadata = () => {
   musicEnabled.disabled = false;
   musicEnabled.checked = localStorage.getItem('froggerhd:music') !== 'off';
@@ -277,8 +277,14 @@ musicEnabled.addEventListener('change', () => {
 });
 
 let audioCtx = null;
+let effectsGain;
 function ensureAudio() {
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    effectsGain = audioCtx.createGain();
+    effectsGain.gain.value = 2.5;
+    effectsGain.connect(audioCtx.destination);
+  }
   if (audioCtx.state === "suspended") audioCtx.resume();
   return audioCtx;
 }
@@ -292,7 +298,7 @@ function playTone(freq, duration, type = "square", gainValue = 0.05, delay = 0) 
     osc.type = type;
     osc.frequency.value = freq;
     gain.gain.value = gainValue;
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(effectsGain);
     const startAt = ac.currentTime + delay;
     osc.start(startAt);
     gain.gain.setValueAtTime(gainValue, startAt);
@@ -311,6 +317,7 @@ function playSequence(notes) {
 
 el("sound-toggle").addEventListener("click", () => {
   state.soundOn = !state.soundOn;
+  if (effectsGain) effectsGain.gain.value = state.soundOn ? 2.5 : 0;
   localStorage.setItem(STORAGE_SOUND, state.soundOn ? "on" : "off");
   syncMusic();
   el("sound-icon").textContent = state.soundOn ? "🔊" : "🔇";
@@ -571,6 +578,7 @@ function endGame() {
   state.over = true;
   state.running = false;
   syncMusic();
+  playGameOverSequence();
   const best = parseInt(localStorage.getItem(bestKey(state.difficulty)) || "0", 10);
   let isNewBest = false;
   if (state.score > best) {
