@@ -18,9 +18,10 @@
 - 🏆 Best score tracked per difficulty, saved locally, with a "new record" callout and confetti burst on game over
 - 🎉 Recurring extra lives as your score climbs, awarded again and again at increasing thresholds
 - 🔊 Fully synthesized retro sound effects via the Web Audio API — hops, splashes, squashes, home chimes, time warnings, level fanfare — no audio files
-- 🇵🇹 🇬🇧 One-click language toggle between European Portuguese and English, remembered between visits
+- 🇵🇹 🇬🇧 🇩🇪 🇺🇦 One-click language toggle between European Portuguese, English, German and Ukrainian, remembered between visits
+- 🏁 Two to four players race for the five lily pads: each claim speeds everything up, and whoever holds the most when all are taken wins
 - ⌨️ 📱 Full keyboard support (arrows/WASD) plus a touch-friendly on-screen D-pad with a dedicated pause button
-- ⏸️ Pause/resume at any time, with a dimmed overlay and its own translated hint text
+- ⏸️ Space (or P) pauses and resumes; Esc returns to the main screen
 - 🎬 An animated intro splash on load that auto-dismisses into the game, crediting the developer
 - 🌌 Animated ambient background rendered on a dedicated canvas, independent of the game screen
 - 🖥️ Subtle CRT-style scanline overlay for an authentic arcade-cabinet feel

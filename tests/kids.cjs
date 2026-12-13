@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 
+const DEATH_WAIT = 1000;
 async function run() {
   const browser = await chromium.launch({channel: 'msedge'});
   try {
@@ -22,17 +23,48 @@ async function run() {
           for (const row of RIVER_ROWS) {
             const lane = lanes[row];
             if (turtleDiveState(row).submerged || turtleDiveState(row).warn) throw Error('Diving turtle');
-            if (state.difficulty === 'froglet') {
-              if (!(lane.speed > 0 && lane.speed < lane.def.baseSpeed)) throw Error('River speed');
-              continue;
-            }
-            for (let col = 0; col < COLS; col++) {
-              const body = {...makeFrog(col), row};
-              handleGroundedRow(body, () => { throw Error(`Unsafe landing ${col},${row}`); });
-              if (body.x !== col * CELL) throw Error('Drifting in still water');
-            }
+            const moving = lanes[row].speed > 0 && lanes[row].speed < lane.def.baseSpeed;
+            if (!moving) throw Error('River speed');
+            // Every river lane needs open water that actually drowns the frog.
+            const [first, second] = [...lane.obstacles].sort((a, b) => a.x - b.x).slice(1, 3);
+            let drowned = false;
+            const x = (first.x + first.width + second.x) / 2 - CELL / 2;
+            handleGroundedRow({...makeFrog(), row, x}, () => { drowned = true; });
+            if (!drowned) throw Error(`Walked on water in lane ${row}`);
           }
         });
+      }
+      await page.locator('[data-diff="normal"]').click();
+      await page.keyboard.press('Space');
+      await page.evaluate(() => {
+        lanes[START_ROW - 7].obstacles.forEach(o => { o.x = -10 * CW; });
+        Object.assign(frog, {row: MEDIAN_ROW, y: MEDIAN_ROW * CELL});
+        state.invulnerableTimer = INVULNERABLE_MS;
+        requestHop(0, -1);
+        requestHop(0, -1);
+      });
+      await page.waitForFunction(() => state.transitioning);
+      assert.equal(await page.evaluate(() => frog.row), 5, 'Buffered hop skipped the water');
+      await page.keyboard.press('Escape');
+      await page.locator('[data-diff="tadpole"]').click();
+      // Space pauses and resumes; Escape abandons the game, including a death still in progress.
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Space');
+      assert.ok(await page.evaluate(() => state.running && state.paused));
+      await page.keyboard.press('Space');
+      assert.ok(await page.evaluate(() => state.running && !state.paused));
+      await page.evaluate(() => die('drown'));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(DEATH_WAIT);
+      assert.ok(await page.evaluate(() => !state.running && !state.over && state.lives === cfg.lives &&
+        !document.body.classList.contains('playing')));
+      assert.ok(await page.locator('[data-diff="hard"]').isVisible());
+      for (const lang of ['de', 'uk', 'pt', 'en']) {
+        await page.evaluate(lang => setLang(lang), lang);
+        const missing = await page.evaluate(() => Object.keys(TRANSLATIONS.en).filter(k => !(k in TRANSLATIONS[state.lang])));
+        assert.deepEqual(missing, [], lang);
+        if (width !== 2560) await page.screenshot({path: `tests/screenshots/lang-${lang}-${width}.png`});
       }
       await page.locator('[data-players="4"]').click();
       await page.keyboard.press('Space');

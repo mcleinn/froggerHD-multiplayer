@@ -12,11 +12,11 @@ const TRANSLATIONS = {
     music: "Música",
     noMusic: "Música indisponível",
     players: "Jogadores",
-    raceGoal: "Ganha quem chegar primeiro a um nenúfar!",
+    raceGoal: "Conquista mais nenúfares! O jogo acaba quando os cinco estiverem ocupados.",
     raceWin: id => `P${id} venceu!`,
     raceTie: "Empate!",
     diffTadpole: "Girino",
-    diffTadpoleMeta: "Rio parado",
+    diffTadpoleMeta: "Rio manso",
     diffFroglet: "Rãzinha",
     diffFrogletMeta: "Rio lento",
     diffEasy: "Fácil",
@@ -31,10 +31,12 @@ const TRANSLATIONS = {
     bestLabel: "Melhor",
     timeLabel: "TEMPO",
     pressStartKicker: "TOCA OU PRIME",
-    pressStart: "ESPAÇO PARA SALTAR",
+    pressStart: "ESPAÇO PARA COMEÇAR",
     pausedTitle: "PAUSA",
-    pausedSub: "Prime P ou toca para retomar",
-    controlsHint: "⌨️ Setas ou WASD para saltar · P para pausar",
+    pausedSub: "Espaço ou toque: retomar · Esc: menu principal",
+    controlsHint: "⌨️ Setas ou WASD para saltar · Espaço: pausa · Esc: menu",
+    pauseHint: "Espaço: pausa · Esc: menu principal",
+    fullscreen: "Ecrã inteiro",
     consoleHint: "💡 Dica: abre a consola do navegador para veres pistas de desenvolvimento.",
     footerBy: "Desenvolvido por",
     playAgainBtn: "Jogar Novamente",
@@ -66,11 +68,11 @@ const TRANSLATIONS = {
     music: "Music",
     noMusic: "Music unavailable",
     players: "Players",
-    raceGoal: "First frog to land on a lily pad wins!",
+    raceGoal: "Claim the most lily pads! The game ends when all five are taken.",
     raceWin: id => `P${id} wins!`,
     raceTie: "Tie!",
     diffTadpole: "Tadpole",
-    diffTadpoleMeta: "Still river",
+    diffTadpoleMeta: "Gentle river",
     diffFroglet: "Froglet",
     diffFrogletMeta: "Slow river",
     diffEasy: "Easy",
@@ -85,10 +87,12 @@ const TRANSLATIONS = {
     bestLabel: "Best",
     timeLabel: "TIME",
     pressStartKicker: "TAP OR PRESS",
-    pressStart: "SPACE TO HOP",
+    pressStart: "SPACE TO START",
     pausedTitle: "PAUSED",
-    pausedSub: "Press P or tap to resume",
-    controlsHint: "⌨️ Arrows or WASD to hop · P to pause",
+    pausedSub: "Space or tap: resume · Esc: main screen",
+    controlsHint: "⌨️ Arrows or WASD to hop · Space: pause · Esc: main screen",
+    pauseHint: "Space: pause · Esc: main screen",
+    fullscreen: "Fullscreen",
     consoleHint: "💡 Tip: open the browser console for developer hints.",
     footerBy: "Developed by",
     playAgainBtn: "Play Again",
@@ -108,11 +112,130 @@ const TRANSLATIONS = {
     newBest: "🏆 New record!",
     homeScoreToast: (n) => `+${n}`,
   },
+  de: {
+    introTitle: "Frogger HD",
+    introText: "Eine moderne Neuauflage des Arcade-Klassikers von 1981. Quere die Straße, überwinde den Fluss und besetze alle Seerosenblätter, bevor die Zeit abläuft.",
+    introSkipBtn: "Überspringen",
+    eyebrow: "KLASSISCHE ÜBERQUERUNG",
+    title1: "Hüpf. Weich aus.",
+    title2: "Komm heim.",
+    tagline: "Quere die Straße, reite auf Baumstämmen und Schildkröten über den Fluss und besetze alle fünf Seerosenblätter, bevor die Zeit abläuft. Jedes Level ist schneller als das vorige.",
+    wideField: "Breites Spielfeld",
+    music: "Musik",
+    noMusic: "Musik nicht verfügbar",
+    players: "Spieler",
+    raceGoal: "Erobere die meisten Seerosen! Das Spiel endet, wenn alle fünf besetzt sind.",
+    raceWin: id => `P${id} gewinnt!`,
+    raceTie: "Unentschieden!",
+    diffTadpole: "Kaulquappe",
+    diffTadpoleMeta: "Sanfter Fluss",
+    diffFroglet: "Fröschlein",
+    diffFrogletMeta: "Langsamer Fluss",
+    diffEasy: "Leicht",
+    diffEasyMeta: "5 Leben",
+    diffNormal: "Normal",
+    diffNormalMeta: "4 Leben",
+    diffHard: "Schwer",
+    diffHardMeta: "3 Leben",
+    scoreLabel: "Punkte",
+    levelLabel: "Level",
+    livesLabel: "Leben",
+    bestLabel: "Rekord",
+    timeLabel: "ZEIT",
+    pressStartKicker: "TIPPEN ODER DRÜCKEN",
+    pressStart: "LEERTASTE ZUM START",
+    pausedTitle: "PAUSE",
+    pausedSub: "Leertaste oder Tippen: weiter · Esc: Hauptmenü",
+    controlsHint: "⌨️ Pfeile oder WASD: hüpfen · Leertaste: Pause · Esc: Hauptmenü",
+    pauseHint: "Leertaste: Pause · Esc: Hauptmenü",
+    fullscreen: "Vollbild",
+    consoleHint: "💡 Tipp: Öffne die Browserkonsole für Entwicklerhinweise.",
+    footerBy: "Entwickelt von",
+    playAgainBtn: "Nochmal spielen",
+    closeBtn: "Schließen",
+    levelClear: (n) => `LEVEL ${n} GESCHAFFT`,
+    levelIncoming: (n) => `LEVEL ${n}`,
+    homeToast: "DAHEIM!",
+    squashToast: "PLATTGEFAHREN!",
+    drownToast: "ERTRUNKEN!",
+    timeoutToast: "ZEIT ABGELAUFEN!",
+    extraLifeToast: "🎉 EXTRALEBEN!",
+    loseTitle: "Spiel vorbei",
+    textGameOver: (lvl) => `Der Frosch hat es in Level ${lvl} nicht nach Hause geschafft.`,
+    statScore: "Punkte",
+    statLevel: "Level",
+    statBest: "Rekord",
+    newBest: "🏆 Neuer Rekord!",
+    homeScoreToast: (n) => `+${n}`,
+  },
+  uk: {
+    introTitle: "Frogger HD",
+    introText: "Сучасний римейк аркадної класики 1981 року. Перейди дорогу, переправся через річку й займи всі латаття, поки не сплив час.",
+    introSkipBtn: "Пропустити",
+    eyebrow: "КЛАСИЧНА ПЕРЕПРАВА",
+    title1: "Стрибай. Ухиляйся.",
+    title2: "Дістанься дому.",
+    tagline: "Перейди дорогу, переправся через річку на колодах і черепахах та займи всі п’ять латать, поки не сплив час. Кожен рівень швидший за попередній.",
+    wideField: "Широке поле",
+    music: "Музика",
+    noMusic: "Музика недоступна",
+    players: "Гравці",
+    raceGoal: "Займи найбільше латать! Гра закінчується, коли зайняті всі п’ять.",
+    raceWin: id => `Переміг гравець P${id}!`,
+    raceTie: "Нічия!",
+    diffTadpole: "Пуголовок",
+    diffTadpoleMeta: "Тиха річка",
+    diffFroglet: "Жабеня",
+    diffFrogletMeta: "Повільна річка",
+    diffEasy: "Легко",
+    diffEasyMeta: "5 життів",
+    diffNormal: "Нормально",
+    diffNormalMeta: "4 життя",
+    diffHard: "Складно",
+    diffHardMeta: "3 життя",
+    scoreLabel: "Очки",
+    levelLabel: "Рівень",
+    livesLabel: "Життя",
+    bestLabel: "Рекорд",
+    timeLabel: "ЧАС",
+    pressStartKicker: "ТОРКНИСЬ АБО НАТИСНИ",
+    pressStart: "ПРОБІЛ — СТАРТ",
+    pausedTitle: "ПАУЗА",
+    pausedSub: "Пробіл або дотик — продовжити · Esc — головне меню",
+    controlsHint: "⌨️ Стрілки або WASD — стрибок · Пробіл — пауза · Esc — меню",
+    pauseHint: "Пробіл — пауза · Esc — головне меню",
+    fullscreen: "На весь екран",
+    consoleHint: "💡 Порада: відкрий консоль браузера, щоб побачити підказки розробника.",
+    footerBy: "Розробник",
+    playAgainBtn: "Грати ще раз",
+    closeBtn: "Закрити",
+    levelClear: (n) => `РІВЕНЬ ${n} ПРОЙДЕНО`,
+    levelIncoming: (n) => `РІВЕНЬ ${n}`,
+    homeToast: "ВДОМА!",
+    squashToast: "РОЗЧАВЛЕНО!",
+    drownToast: "ПОТОНУВ!",
+    timeoutToast: "ЧАС ВИЙШОВ!",
+    extraLifeToast: "🎉 ДОДАТКОВЕ ЖИТТЯ!",
+    loseTitle: "Гру закінчено",
+    textGameOver: (lvl) => `Жабка не дісталася дому на рівні ${lvl}.`,
+    statScore: "Очки",
+    statLevel: "Рівень",
+    statBest: "Рекорд",
+    newBest: "🏆 Новий рекорд!",
+    homeScoreToast: (n) => `+${n}`,
+  },
+};
+
+const LANGUAGES = {
+  pt: { flag: "🇵🇹", label: "PT", tag: "pt-PT" },
+  en: { flag: "🇬🇧", label: "EN", tag: "en" },
+  de: { flag: "🇩🇪", label: "DE", tag: "de" },
+  uk: { flag: "🇺🇦", label: "UA", tag: "uk" },
 };
 
 const DIFFICULTIES = {
-  tadpole: { lives: 8, timeLimit: 90000, speedMul: 0.35, extraLifeScore: 4000, traffic: 0.35, riverSpeed: 0, gap: 0.4 },
-  froglet: { lives: 6, timeLimit: 55000, speedMul: 0.55, extraLifeScore: 4000, traffic: 0.6, riverSpeed: 0.3, gap: 0.95 },
+  tadpole: { lives: 8, timeLimit: 90000, speedMul: 0.35, extraLifeScore: 4000, traffic: 0.35, riverSpeed: 0.3, gap: 1.2 },
+  froglet: { lives: 6, timeLimit: 55000, speedMul: 0.55, extraLifeScore: 4000, traffic: 0.6, riverSpeed: 0.5, gap: 1.4 },
   easy: { lives: 5, timeLimit: 28000, speedMul: 0.8, extraLifeScore: 4000 },
   normal: { lives: 4, timeLimit: 22000, speedMul: 1.0, extraLifeScore: 6000 },
   hard: { lives: 3, timeLimit: 16000, speedMul: 1.25, extraLifeScore: 8000 },
@@ -195,7 +318,7 @@ const modalStats = el("modal-stats");
 
 /* ==================== State ==================== */
 const state = {
-  lang: localStorage.getItem(STORAGE_LANG) || (navigator.language?.startsWith("pt") ? "pt" : "en"),
+  lang: [localStorage.getItem(STORAGE_LANG), navigator.language?.slice(0, 2)].find(l => Object.hasOwn(LANGUAGES, l)) || "en",
   soundOn: localStorage.getItem(STORAGE_SOUND) !== "off",
   difficulty: "normal",
   score: 0,
@@ -212,7 +335,14 @@ const state = {
   hop: null,
   queuedMove: null,
   lastWarnTick: -1,
+  game: 0,
 };
+
+// Delayed game events are dropped if the player has left that game.
+function later(fn, ms) {
+  const game = state.game;
+  setTimeout(() => { if (game === state.game) fn(); }, ms);
+}
 
 function t(key, ...args) {
   const value = TRANSLATIONS[state.lang][key];
@@ -221,14 +351,14 @@ function t(key, ...args) {
 
 function applyTranslations() {
   syncFullscreen();
-  document.documentElement.lang = state.lang === "pt" ? "pt-PT" : "en";
+  document.documentElement.lang = LANGUAGES[state.lang].tag;
   document.querySelectorAll("[data-i18n]").forEach((node) => {
     const key = node.getAttribute("data-i18n");
     const value = TRANSLATIONS[state.lang][key];
     if (typeof value === "string") node.textContent = value;
   });
-  el("lang-label").textContent = state.lang.toUpperCase();
-  el("lang-flag").textContent = state.lang === "pt" ? "🇵🇹" : "🇬🇧";
+  el("lang-label").textContent = LANGUAGES[state.lang].label;
+  el("lang-flag").textContent = LANGUAGES[state.lang].flag;
   updateBestDisplay();
 }
 
@@ -239,7 +369,8 @@ function setLang(lang) {
 }
 
 el("lang-toggle").addEventListener("click", () => {
-  setLang(state.lang === "pt" ? "en" : "pt");
+  const codes = Object.keys(LANGUAGES);
+  setLang(codes[(codes.indexOf(state.lang) + 1) % codes.length]);
   playTone(520, 0.05);
 });
 
@@ -367,21 +498,25 @@ function levelSpeedMul() {
   return Math.min(1.7, 1 + (state.level - 1) * 0.08);
 }
 
+function laneSpeed(row) {
+  const assisted = RIVER_ROWS.includes(row) && cfg.riverSpeed !== undefined;
+  return LANE_DEFS[row].baseSpeed * (assisted ? cfg.riverSpeed : cfg.speedMul) * levelSpeedMul();
+}
+
 function buildLanes() {
-  const mul = cfg.speedMul * levelSpeedMul();
   lanes = {};
   Object.keys(LANE_DEFS).forEach((rowKey) => {
     const row = Number(rowKey);
     const def = LANE_DEFS[row];
     const river = RIVER_ROWS.includes(row);
     const assisted = river && cfg.riverSpeed !== undefined;
-    const speed = def.baseSpeed * (assisted ? cfg.riverSpeed : mul);
+    const speed = laneSpeed(row);
     const density = river ? 1 : (cfg.traffic ?? 1);
     const count = Math.max(1, Math.round(def.count * COLS / BASE_COLS * density));
     const spacing = CW / count;
     const width = assisted ? spacing - cfg.gap * CELL : def.width;
     // Keep one spare platform beyond the edge so wrapping never opens a large gap.
-    const spare = assisted && speed > 0 ? 1 : 0;
+    const spare = assisted ? 1 : 0;
     const obstacles = [];
     for (let i = -spare; i < count; i++) {
       const startX = i * spacing + (assisted ? (spacing - width) / 2 : Math.random() * spacing * 0.3);
@@ -450,6 +585,9 @@ function doHop(dx, dy, player) {
   }
   player.hop = { fromCol, fromRow, toCol, toRow, t: 0, dur: HOP_DURATION };
   if (dx || dy) body.dir = { x: dx, y: dy };
+  // Respawn protection ends with the first hop, so it can't be used to cross water or traffic.
+  if (player === state) state.invulnerableTimer = 0;
+  else player.hop.started = performance.now();
   playHop();
 }
 
@@ -463,8 +601,11 @@ function finishHop(player = state) {
   player.hop = null;
   const move = player.queuedMove;
   player.queuedMove = null;
-  if (player === state) resolveLanding(toCol, toRow);
-  else if (toRow === GOAL_ROW) {
+  if (player === state) {
+    resolveLanding(toCol, toRow);
+    // Check the landing before a buffered hop can carry the frog away from it.
+    if (!state.transitioning) handleGroundedRow(body, die);
+  } else if (toRow === GOAL_ROW) {
     if (!HOME_SLOTS.includes(toCol)) crashRacer(player, 'drown');
     return;
   } else {
@@ -498,7 +639,7 @@ function resolveLanding(col, row) {
     spawnExplosion(col * CELL + CELL / 2, row * CELL + CELL / 2, "#b9ff8a", 16);
     state.transitioning = true;
     const allFilled = state.slots.every(Boolean);
-    setTimeout(() => {
+    later(() => {
       if (allFilled) {
         levelComplete();
       } else {
@@ -522,7 +663,7 @@ function die(reason) {
   else playSplash();
   const toastKey = reason === "squash" ? "squashToast" : reason === "timeout" ? "timeoutToast" : "drownToast";
   flashToast(t(toastKey));
-  setTimeout(() => {
+  later(() => {
     state.lives--;
     renderLives();
     if (state.lives <= 0) {
@@ -561,7 +702,7 @@ function checkExtraLife() {
 function levelComplete() {
   flashToast(t("levelClear", state.level));
   playLevelFanfare();
-  setTimeout(() => {
+  later(() => {
     state.level++;
     updateLevelUI();
     state.slots = HOME_SLOTS.map(() => false);
@@ -677,7 +818,7 @@ function handleGroundedRow(frog, onDeath) {
   if (RIVER_ROWS.includes(row)) {
     const lane = lanes[row];
     const dive = turtleDiveState(row);
-    const frogMargin = 6;
+    const frogMargin = cfg.riverSpeed === undefined ? 6 : CELL / 2 - 4;
     const fx = frog.x + frogMargin;
     const fw = CELL - frogMargin * 2;
     let riding = null;
@@ -725,12 +866,6 @@ playerButtons.forEach(button => button.addEventListener('click', () => {
   racers = count === 1 ? [] : raceControls.slice(0, count).map((control, i) => ({
     ...control, id: i + 1
   }));
-  el('race-keys').replaceChildren(...racers.map(r => {
-    const label = document.createElement('span');
-    label.textContent = `P${r.id} · ${r.label}`;
-    label.style.color = r.color;
-    return label;
-  }));
   newGame();
 }));
 
@@ -755,28 +890,67 @@ function crashRacer(r, reason) {
 }
 
 function updateRace(dt) {
+  const arrivals = [];
   for (const r of racers) {
     if (r.respawn) {
       r.respawn = Math.max(0, r.respawn - dt);
       if (!r.respawn) r.body = makeFrog(r.spawn);
     } else if (r.hop) {
       r.hop.t += dt;
-      if (r.hop.t >= r.hop.dur) finishHop(r);
+      if (r.hop.t >= r.hop.dur) {
+        const { started } = r.hop;
+        finishHop(r);
+        if (!r.respawn && r.body.row === GOAL_ROW) arrivals.push({ r, started });
+      }
     } else {
       handleGroundedRow(r.body, r.onDeath);
     }
   }
-  // Resolve after all players move so a simultaneous finish isn't decided by index.
-  const winners = racers.filter(r => !r.respawn && r.body.row === GOAL_ROW);
-  if (!winners.length) return;
+  // Resolve after all players move; the earlier hop gets a contested pad, not the lower index.
+  arrivals.sort((a, b) => a.started - b.started).forEach(({ r }) => claimHome(r));
+}
+
+const flowerCount = r => state.slots.filter(owner => owner === r.id).length;
+
+function renderRaceHud() {
+  el('race-keys').replaceChildren(...racers.map(r => {
+    const label = document.createElement('span');
+    label.textContent = `P${r.id} · ${r.label} · 🌺 ${flowerCount(r)}`;
+    label.style.color = r.color;
+    return label;
+  }));
+}
+
+function claimHome(r) {
+  const slot = HOME_SLOTS.indexOf(r.body.col);
+  if (state.slots[slot]) { crashRacer(r, 'drown'); return; }
+  state.slots[slot] = r.id;
+  r.respawn = HOME_PAUSE_MS;
+  r.queuedMove = null;
+  spawnExplosion(r.body.x + CELL / 2, r.body.y + CELL / 2, r.color, 16);
+  playHomeChime();
+  renderRaceHud();
+  if (state.slots.every(Boolean)) { endRace(); return; }
+  // Speed up in place: rebuilding the lanes would pull logs out from under other players.
+  state.level++;
+  updateLevelUI();
+  Object.entries(lanes).forEach(([row, lane]) => {
+    lane.speed = laneSpeed(Number(row));
+    lane.vx = lane.def.dir * lane.speed;
+  });
+  flashToast(`P${r.id} 🌺 · ${t('levelIncoming', state.level)}`);
+}
+
+function endRace() {
   state.running = false;
   state.over = true;
   syncMusic();
+  const most = Math.max(...racers.map(flowerCount));
+  const winners = racers.filter(r => flowerCount(r) === most);
   modalIcon.textContent = '🏆';
   modalTitle.textContent = winners.length === 1 ? t('raceWin', winners[0].id) : t('raceTie');
-  modalText.textContent = winners.length === 1 ? t('raceGoal') : winners.map(r => `P${r.id}`).join(' + ');
+  modalText.textContent = racers.map(r => `P${r.id}: ${flowerCount(r)} 🌺`).join(' · ');
   modalStats.replaceChildren();
-  playHomeChime();
   openModal();
   spawnConfetti();
 }
@@ -822,12 +996,16 @@ function newGame(difficulty = state.difficulty) {
   state.hop = null;
   state.queuedMove = null;
   state.lastWarnTick = -1;
+  state.game++;
   state.slots = HOME_SLOTS.map(() => false);
   particles = [];
+  syncMusic();
+  waveToast.classList.remove("is-visible");
 
   buildLanes();
   frog = makeFrog();
   placeRacers();
+  renderRaceHud();
 
   updateScoreUI();
   updateLevelUI();
@@ -908,7 +1086,7 @@ const DIR_KEYS = {
 const fullscreenBtn = el("fullscreen-btn");
 function syncFullscreen() {
   const active = !!document.fullscreenElement;
-  const label = state.lang === "pt" ? "Ecrã inteiro" : "Fullscreen";
+  const label = t("fullscreen");
   fullscreenBtn.setAttribute("aria-pressed", String(active));
   fullscreenBtn.setAttribute("aria-label", label);
   fullscreenBtn.title = `${label} (F11 / Alt+Enter)`;
@@ -930,9 +1108,12 @@ document.addEventListener("keydown", (e) => {
     if (!e.repeat) toggleFullscreen();
     return;
   }
-  if (e.key === "Escape" && document.fullscreenElement) {
+  if (e.key === "Escape") {
     e.preventDefault();
-    if (!e.repeat) toggleFullscreen();
+    if (e.repeat) return;
+    if (introOpen) closeIntro();
+    else if (state.running || state.over) newGame();
+    else if (document.fullscreenElement) toggleFullscreen();
     return;
   }
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "a", "d", "A", "D", "w", "W", "s", "S", "p", "P"].includes(e.key)) {
@@ -953,8 +1134,11 @@ document.addEventListener("keydown", (e) => {
   }
   const dir = !racers.length && DIR_KEYS[e.key];
   if (dir && !e.repeat) requestHop(dir.x, dir.y);
-  else if (e.key === " ") tryStart();
-  if (!e.repeat && (e.key === "p" || e.key === "P" || e.key === "Escape")) togglePause();
+  else if (e.key === " " && !e.repeat) {
+    if (state.running) togglePause();
+    else tryStart();
+  }
+  if (!e.repeat && (e.key === "p" || e.key === "P")) togglePause();
 });
 
 startOverlay.addEventListener("click", tryStart);
@@ -1148,7 +1332,9 @@ function drawHomeSlots() {
     ctx.arc(cx, cy, 4, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    if (filled) {
+    if (typeof filled === "number") {
+      drawFrog({ ...makeFrog(col), row: GOAL_ROW, y }, { ...raceControls[filled - 1], id: filled });
+    } else if (filled) {
       ctx.save();
       ctx.font = `${CELL * 0.5}px serif`;
       ctx.textAlign = "center";
