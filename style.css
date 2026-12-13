@@ -14,9 +14,9 @@
   --road: #23262b;
   --wood: #c68a4e;
   --radius: 18px;
-  --font-display: "Sora", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --font-arcade: "Press Start 2P", var(--font-mono);
+  --font-display: system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, Menlo, monospace;
+  --font-arcade: var(--font-mono);
 }
 
 * { box-sizing: border-box; }
@@ -49,7 +49,8 @@ html, body {
 .app {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  height: 100dvh;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   display: flex;
   flex-direction: column;
 }
@@ -59,8 +60,19 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px clamp(16px, 5vw, 48px);
+  padding: 6px calc(60px + env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  height: 50px;
+  flex: none;
 }
+
+#fullscreen-btn {
+  position: fixed;
+  z-index: 60;
+  top: calc(7px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  background: var(--bg-card);
+}
+#fullscreen-btn[aria-pressed="true"] { color: var(--accent-bright); border-color: currentColor; }
 
 .brand {
   display: flex;
@@ -135,8 +147,8 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 20px 40px;
-  gap: 26px;
+  min-height: 0;
+  gap: 12px;
 }
 
 .hero {
@@ -234,21 +246,13 @@ html, body {
 /* ---------- Game Card ---------- */
 .game-card {
   position: relative;
-  width: min(520px, 94vw);
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px clamp(14px, 4vw, 26px) 20px;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 20px 60px -20px rgba(0,0,0,0.6);
-  opacity: 0;
-  animation: cardIn 0.7s cubic-bezier(.16,1,.3,1) forwards;
-  animation-delay: 0.4s;
-}
-
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(24px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .game-card.shake { animation: shakeCard 0.4s ease; }
@@ -261,7 +265,7 @@ html, body {
 
 .game-card-glow {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   border-radius: inherit;
   background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 0%), rgba(91,226,60,0.10), transparent 60%);
   pointer-events: none;
@@ -358,15 +362,16 @@ html, body {
 .screen-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  flex: 1;
+  min-height: 0;
   background: #010102;
-  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(91, 226, 60, 0.22);
   box-shadow: inset 0 0 40px rgba(0,0,0,0.85), 0 0 30px -8px rgba(91, 226, 60, 0.25);
 }
 
 #game-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -568,6 +573,8 @@ html, body {
 }
 
 .modal {
+  max-height: 94dvh;
+  overflow-y: auto;
   position: relative;
   width: min(420px, 88vw);
   background: linear-gradient(180deg, #10241a, #071008);
@@ -743,6 +750,56 @@ html, body {
 
 @media (min-width: 641px) {
   .dpad { opacity: 0.85; }
+}
+
+.site-footer, .stage > .hint-note, .playing .hero, .playing .difficulty-picker { display: none; }
+.hero { margin: 0; }
+.title { font-size: clamp(1.3rem, 4vh, 2.2rem); margin: 0; }
+.title-line { display: inline-block; }
+.tagline { font-size: .88rem; margin-top: 8px; }
+.diff-btn { padding: 6px 14px; }
+.stat-row, .timer-row { width: min(760px, 94%); margin: 0 0 6px; }
+.stat-row { padding-top: 6px; flex-wrap: nowrap; }
+.stat { gap: 1px; }
+.controls-row { margin: 0; padding: 6px 0; flex-direction: row; }
+.controls-row .hint-note { opacity: 1; }
+.dpad { grid-template: 38px / repeat(5, 42px); gap: 6px; }
+.touch-btn { grid-area: auto; width: 100%; height: 100%; border-radius: 10px; }
+.dpad-left { order: -1; }
+.dpad-right { order: 1; }
+.toast { max-width: 94%; white-space: normal; text-align: center; }
+
+@media (min-width: 850px) {
+  .playing .topbar { position: absolute; width: 100%; z-index: 2; }
+  .playing .stat-row, .playing .timer-row { width: min(760px, 100% - 420px); }
+}
+@media (max-height: 740px), (max-width: 640px) {
+  .tagline, .eyebrow { display: none; }
+  .stage { gap: 6px; }
+}
+@media (max-width: 849px) {
+  .controls-row .desktop-only { display: none; }
+  .lives { gap: 1px; }
+  .life-icon { font-size: .8rem; }
+  .stat-value { font-size: .9rem; }
+}
+@media (max-width: 400px) {
+  .brand { font-size: .92rem; gap: 4px; }
+  .flag, .brand em { display: none; }
+  .topbar-actions { gap: 6px; }
+}
+@media (max-height: 500px) {
+  .hero, .diff-meta, .modal-icon { display: none; }
+  .stat { flex-direction: row; gap: 5px; align-items: center; }
+  .modal { padding: 12px; }
+}
+@media (max-width: 640px) and (min-height: 560px), (pointer: coarse) and (min-height: 680px) {
+  .dpad { grid-template: repeat(3, 46px) / repeat(3, 50px); }
+  .dpad-up { grid-area: 1 / 2; }
+  .dpad-left { grid-area: 2 / 1; }
+  .dpad-pause { grid-area: 2 / 2; }
+  .dpad-right { grid-area: 2 / 3; }
+  .dpad-down { grid-area: 3 / 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {

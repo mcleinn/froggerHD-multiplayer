@@ -194,6 +194,7 @@ function t(key, ...args) {
 }
 
 function applyTranslations() {
+  syncFullscreen();
   document.documentElement.lang = state.lang === "pt" ? "pt-PT" : "en";
   document.querySelectorAll("[data-i18n]").forEach((node) => {
     const key = node.getAttribute("data-i18n");
@@ -499,6 +500,7 @@ function levelComplete() {
 }
 
 function endGame() {
+  document.body.classList.remove("playing");
   state.over = true;
   state.running = false;
   const best = parseInt(localStorage.getItem(bestKey(state.difficulty)) || "0", 10);
@@ -631,6 +633,7 @@ function handleGroundedRow() {
 
 /* ==================== Game setup ==================== */
 function newGame(difficulty = state.difficulty) {
+  document.body.classList.remove("playing");
   cfg = DIFFICULTIES[difficulty];
   state.difficulty = difficulty;
   state.score = 0;
@@ -696,6 +699,7 @@ function hideStartOverlay() { startOverlay.classList.add("is-hidden"); }
 function tryStart() {
   if (state.over) return;
   if (!state.running) {
+    document.body.classList.add("playing");
     state.running = true;
     hideStartOverlay();
     ensureAudio();
@@ -724,7 +728,36 @@ const DIR_KEYS = {
   ArrowDown: { x: 0, y: 1 }, s: { x: 0, y: 1 }, S: { x: 0, y: 1 },
 };
 
+const fullscreenBtn = el("fullscreen-btn");
+function syncFullscreen() {
+  const active = !!document.fullscreenElement;
+  const label = state.lang === "pt" ? "Ecrã inteiro" : "Fullscreen";
+  fullscreenBtn.setAttribute("aria-pressed", String(active));
+  fullscreenBtn.setAttribute("aria-label", label);
+  fullscreenBtn.title = `${label} (F11 / Alt+Enter)`;
+}
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (error) {
+    console.warn("Fullscreen unavailable", error);
+  }
+}
+fullscreenBtn.addEventListener("click", toggleFullscreen);
+document.addEventListener("fullscreenchange", syncFullscreen);
+
 document.addEventListener("keydown", (e) => {
+  if (e.key === "F11" || (e.altKey && e.key === "Enter")) {
+    e.preventDefault();
+    if (!e.repeat) toggleFullscreen();
+    return;
+  }
+  if (e.key === "Escape" && document.fullscreenElement) {
+    e.preventDefault();
+    if (!e.repeat) toggleFullscreen();
+    return;
+  }
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "a", "d", "A", "D", "w", "W", "s", "S", "p", "P"].includes(e.key)) {
     e.preventDefault();
   }
@@ -735,7 +768,7 @@ document.addEventListener("keydown", (e) => {
   const dir = DIR_KEYS[e.key];
   if (dir && !e.repeat) requestHop(dir.x, dir.y);
   else if (e.key === " ") tryStart();
-  if (e.key === "p" || e.key === "P" || e.key === "Escape") togglePause();
+  if (!e.repeat && (e.key === "p" || e.key === "P" || e.key === "Escape")) togglePause();
 });
 
 startOverlay.addEventListener("click", tryStart);
@@ -816,7 +849,12 @@ function roundRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-function drawBackground() {
+function drawBackground(side, margin) {
+  const left = -side, right = CW + side;
+  ctx.fillStyle = "#0d3a63";
+  ctx.fillRect(left, -margin, right - left, margin + 1);
+  ctx.fillStyle = "#123b1e";
+  ctx.fillRect(left, CH - 1, right - left, margin + 1);
   for (let row = 0; row < ROWS; row++) {
     const y = row * CELL;
     if (row === GOAL_ROW) {
@@ -834,18 +872,17 @@ function drawBackground() {
     } else {
       ctx.fillStyle = "#1c1f24";
     }
-    ctx.fillRect(0, y, CW, CELL);
+    ctx.fillRect(left, y, right - left, CELL + 1);
   }
 
   const time = performance.now();
-  RIVER_ROWS.forEach((row) => {
+  function drawRipples(row, dir) {
     const y = row * CELL;
     ctx.save();
     ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.lineWidth = 1;
-    const dir = LANE_DEFS[row].dir;
-    for (let i = -1; i < 6; i++) {
-      const offset = ((time * 0.02 * dir) % 60 + 60) % 60;
+    const offset = ((time * 0.02 * dir) % 60 + 60) % 60;
+    for (let i = Math.floor(left / 60) - 1; i * 60 < right; i++) {
       const x = i * 60 + offset;
       ctx.beginPath();
       ctx.moveTo(x, y + CELL * 0.3);
@@ -855,38 +892,48 @@ function drawBackground() {
       ctx.stroke();
     }
     ctx.restore();
-  });
+  }
+  for (let row = -Math.ceil(margin / CELL); row < 0; row++) drawRipples(row, 1);
+  RIVER_ROWS.forEach(row => drawRipples(row, LANE_DEFS[row].dir));
 
   ctx.save();
   ctx.globalAlpha = 0.9;
   ctx.strokeStyle = "rgba(0,0,0,0.35)";
   ctx.lineWidth = 3;
   ctx.setLineDash([16, 14]);
+  ctx.lineDashOffset = left;
   ROAD_ROWS.forEach((row) => {
     const y = row * CELL + CELL / 2;
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(CW, y);
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
     ctx.stroke();
   });
   ctx.setLineDash([]);
   ctx.restore();
 
-  [MEDIAN_ROW, START_ROW].forEach((row) => {
+  function drawGrass(row) {
     const y = row * CELL;
     ctx.save();
     ctx.fillStyle = "rgba(255,255,255,0.05)";
-    for (let i = 0; i < COLS; i++) {
-      const cx = i * CELL + 10 + (i % 3) * 8;
-      const cy = y + 12 + (i % 2) * 14;
+    for (let i = Math.floor(left / CELL); i * CELL < right; i++) {
+      const cx = i * CELL + 10 + (Math.abs(i) % 3) * 8;
+      const cy = y + 12 + (Math.abs(i) % 2) * 14;
       ctx.beginPath();
       ctx.arc(cx, cy, 2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
-  });
+  }
+  drawGrass(MEDIAN_ROW);
+  for (let row = START_ROW; row * CELL < CH + margin; row++) drawGrass(row);
 
-  drawHomeSlots();
+  // Shade only the scenery outside the playable square.
+  ctx.fillStyle = "rgba(1, 10, 16, .32)";
+  ctx.beginPath();
+  ctx.rect(left, -margin, right - left, CH + 2 * margin);
+  ctx.rect(0, 0, CW, CH);
+  ctx.fill("evenodd");
 }
 
 function drawHomeSlots() {
@@ -1085,8 +1132,30 @@ function drawFrog() {
   ctx.restore();
 }
 
+let view, displayRatio;
+function resizeGame() {
+  const {width, height} = canvas.getBoundingClientRect();
+  displayRatio = window.devicePixelRatio || 1;
+  view = viewport(width, height, displayRatio, CW, CH);
+  if (canvas.width !== view.w) canvas.width = view.w;
+  if (canvas.height !== view.h) canvas.height = view.h;
+}
+new ResizeObserver(() => {
+  resizeGame();
+  draw();
+}).observe(canvas);
+
 function draw() {
-  drawBackground();
+  if (!view || displayRatio !== window.devicePixelRatio) resizeGame();
+  const {x, y, scale} = view;
+  if (!scale) return;
+  ctx.setTransform(scale, 0, 0, scale, x, y);
+  drawBackground(x / scale, y / scale);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, CW, CH);
+  ctx.clip();
+  drawHomeSlots();
   drawLanes();
   drawFrog();
   particles.forEach((p) => {
@@ -1095,7 +1164,11 @@ function draw() {
     ctx.fillStyle = p.color;
     ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
   });
-  ctx.globalAlpha = 1;
+  ctx.restore();
+  const border = 2 * displayRatio / scale;
+  ctx.strokeStyle = "#b9ff8a";
+  ctx.lineWidth = border;
+  ctx.strokeRect(border / 2, border / 2, CW - border, CH - border);
 }
 
 /* ==================== Main loop ==================== */
