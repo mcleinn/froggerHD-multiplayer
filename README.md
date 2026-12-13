@@ -1,3 +1,48 @@
+# 🐸 Frogger HD Multiplayer (fork)
+
+This is a fork of [VidiPT89/froggerHD](https://github.com/VidiPT89/froggerHD) by David Arsénio Martins, under the same MIT license. It adds:
+
+- **2–4 players on one keyboard.** Claim the most lily pads; every claim speeds the game up, and it ends when all five are taken.
+- **Tadpole and Froglet** difficulties for younger players, with less traffic and a gentler river.
+- **A wide playfield** that fills the screen, and fullscreen with F11 or Alt+Enter.
+- **German and Ukrainian**, besides Portuguese and English.
+- **Optional music** from an MP3 file of your own.
+
+| Player | Hop with |
+| --- | --- |
+| Solo | Arrows or WASD |
+| P1 | Arrows |
+| P2 | Number pad 8 4 2 6 |
+| P3 | W A S D |
+| P4 | I J K L |
+
+Space starts and pauses; Esc returns to the main screen.
+
+**To play:** download this repository (**Code → Download ZIP** on GitHub), unzip it and open `index.html` in your browser. Or:
+
+```bash
+git clone https://github.com/mcleinn/froggerHD-multiplayer.git
+```
+
+The live demo link further down shows the original game, not this fork.
+
+## 🎵 How to turn on the original music
+
+The music is not included, because it is copyrighted. You need your own MP3 of the tune.
+
+1. Name your file `music.mp3`.
+2. Copy it into the game's `original/audio/` folder, so the path is `original/audio/music.mp3`.
+3. Open `index.html` (reload the page if it was already open).
+4. Make sure **Music** is ticked and the speaker button shows 🔊, then start a game.
+
+If **Music** is greyed out, the game did not find the file. Check the folder, and that Windows has not named it `music.mp3.mp3`.
+
+The sound effects (hops, splashes and so on) work without any file.
+
+---
+
+The original README follows.
+
 # 🐸 Frogger HD — Hop, Dodge, Make It Home
 
 > A polished, animated remake of the 1981 arcade classic — five lanes of traffic, a river full of logs and diving turtles, and a countdown clock that never lets up.
